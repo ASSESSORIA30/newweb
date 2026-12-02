@@ -137,7 +137,8 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE }));
-  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: false, at: "x" })));
+  // l'escenari es tria amb ?utm_source=…, i la UTM només s'envia amb consentiment d'atribució (M7)
+  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: true, at: "x" })));
   await p.goto(`http://localhost:${WEB}/?utm_source=promo`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("a30:savenergy-mode", { detail: "upload" })));
   const panel = p.locator(".s-live").first();
@@ -176,7 +177,7 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE }));
-  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: false, at: "x" })));
+  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: true, at: "x" })));
   await p.goto(`http://localhost:${WEB}/?utm_source=tri`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("a30:savenergy-mode", { detail: "upload" })));
   const panel = p.locator(".s-live").first();
@@ -208,7 +209,7 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE }));
-  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: false, at: "x" })));
+  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: true, at: "x" })));
   await p.goto(`http://localhost:${WEB}/?utm_source=gas`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("a30:savenergy-mode", { detail: "upload" })));
   const panel = p.locator(".s-live").first();
@@ -235,7 +236,7 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE }));
-  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: false, at: "x" })));
+  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: true, at: "x" })));
   await p.goto(`http://localhost:${WEB}/?utm_source=sips`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("a30:savenergy-mode", { detail: "upload" })));
   const panel = p.locator(".s-live").first();
@@ -260,7 +261,7 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE }));
-  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: false, at: "x" })));
+  await p.addInitScript(() => localStorage.setItem("a30.consent.v1", JSON.stringify({ v: 1, analytics: true, at: "x" })));
   await p.goto(`http://localhost:${WEB}/?utm_source=antiga`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.dispatchEvent(new CustomEvent("a30:savenergy-mode", { detail: "upload" })));
   const panel = p.locator(".s-live").first();
@@ -284,7 +285,7 @@ for (const [lang, opts, tag] of [["", { viewport: { width: 1440, height: 900 } }
 
 // Turnstile: el servidor de la web rebutja testimonis d'un altre domini, d'una altra acció o antics (i no arriben al CRM)
 {
-  const post = (token) => fetch(`http://localhost:${WEB}/api/savenergy/session`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ locale: "ca", turnstileToken: token, mime: "application/pdf", bytes: 1000, consents: { privacitat_servei: true, factura_temporal: true }, utm: { source: "turnstile-prova" } }) });
+  const post = (token) => fetch(`http://localhost:${WEB}/api/savenergy/session`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ locale: "ca", consentVersion: "2026-11-sev1", turnstileToken: token, mime: "application/pdf", bytes: 1000, consents: { privacitat_servei: true, factura_temporal: true }, utm: { source: "turnstile-prova" } }) });
   const codes = [];
   for (const t of ["evil-token-0123456789", "accio-token-0123456789", "antic-token-0123456789", "curt"]) { const r = await post(t); codes.push(r.status); }
   ok(codes.every((c) => c === 403), `Turnstile · domini aliè, acció aliena, repte antic i testimoni invàlid → 403 (${codes.join(", ")})`);
