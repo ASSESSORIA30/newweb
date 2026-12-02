@@ -4,8 +4,9 @@ import { Selector } from "@/components/Selector";
 import { concepts } from "@/lib/concepts";
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/PageTransition";
+import { nomesPrevisualitzacio, robotsPrototip } from "@/lib/prototips";
 
-export const metadata: Metadata = { title: "Propostes de disseny" };
+export const metadata: Metadata = { title: "Propostes de disseny", robots: robotsPrototip };
 
 const rows: { label: string; key: "signature" | "type" | "tech" }[] = [
   { label: "Moment signatura", key: "signature" },
@@ -24,6 +25,7 @@ const extra: Record<string, string[]> = {
 };
 
 export default function Home() {
+  nomesPrevisualitzacio();
   return (
     <PageTransition>
       <div className="sel">
