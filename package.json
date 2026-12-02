@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/registra.mjs --test tests/*.test.ts",
-    "e2e:savenergy": "NEXT_PUBLIC_SAVENERGY_ENABLED=true NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAATESTKEY next build && node e2e/savenergy/run.mjs"
+    "e2e:savenergy": "NEXT_PUBLIC_SAVENERGY_ENABLED=true NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAATESTKEY CSP_CONNECT_SRC=http://localhost:4210 next build && node e2e/savenergy/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.0",
