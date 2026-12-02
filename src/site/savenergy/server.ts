@@ -10,9 +10,16 @@ import "server-only";
  */
 import { createHash, createHmac, randomBytes } from "node:crypto";
 
-export const OPS = ["session", "analyse", "status", "confirm", "lead", "visit"] as const;
-export type Op = (typeof OPS)[number];
+import type { Op } from "./schema";
+
+export { OPS, type Op } from "./schema";
+/** Mida màxima del cos, en bytes reals (la lectura es talla en superar-la). */
 export const MAX_BODY = 16 * 1024;
+/** Temps màxim d'espera del CRM: amb els 8 s de Turnstile queda per sota del `maxDuration` de la ruta (30 s). */
+export const CRM_TIMEOUT_MS = 20_000;
+/** Peticions per IP i operació cada 10 minuts i instància: els mateixos valors que el límit (autoritzat) del CRM. */
+export const RATE_LIMITS: Record<Op, number> = { visit: 30, session: 30, analyse: 30, status: 600, confirm: 60, lead: 12 };
+export const RATE_WINDOW_MS = 10 * 60_000;
 
 export function savenergyConfig() {
   const crm = (process.env.SAVENERGY_CRM_URL ?? "").replace(/\/$/, "");

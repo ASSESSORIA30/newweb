@@ -154,7 +154,9 @@ export function LiveUpload({ t, locale }: { t: Dictionary; locale: Locale }) {
   if (phase.k === "confirm") return <Confirm t={t} st={phase.st} headRef={headRef} onDone={show} onError={(e) => setPhase({ k: "idle", error: errText(e) })} session={sess!} />;
 
   if (phase.k === "outcome") {
-    const o = phase.st.outcome!;
+    const got = phase.st.outcome!;
+    // un «resultat» sense ofertes no es pot pintar: es mostra com a derivació a un assessor (la ruta ja ho normalitza)
+    const o: Outcome = got.kind === "resultat" && !got.alternatives?.length ? { kind: "assessor", reason: "sense_tarifes", current: got.current, hypotheses: got.hypotheses } : got;
     return (
       <div className="s-live s-live__panel" data-wide={o.kind === "resultat" || undefined}>
         {o.kind === "resultat" ? (

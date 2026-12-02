@@ -19,7 +19,7 @@ let failed = 0;
 const ok = (c, m) => { console.log(c ? "ok  " : "FAIL", m); if (!c) failed += 1; };
 const start = (cmd, args, env) => spawn(cmd, args, { env: { ...process.env, ...env }, stdio: "ignore" });
 const mock = start(process.execPath, [path.join(here, "mock-crm.mjs")], { SECRET, PORT: String(CRM) });
-const web = start("npx", ["next", "start", "-p", String(WEB)], { SAVENERGY_CRM_URL: `http://localhost:${CRM}`, SAVENERGY_SHARED_SECRET: SECRET, TURNSTILE_SECRET_KEY: "test-secret", TURNSTILE_VERIFY_URL: `http://localhost:${CRM}/turnstile`, NEXT_PUBLIC_SAVENERGY_ENABLED: "true" });
+const web = start("npx", ["next", "start", "-p", String(WEB)], { SAVENERGY_CRM_URL: `http://localhost:${CRM}`, SAVENERGY_SHARED_SECRET: SECRET, TURNSTILE_SECRET_KEY: "test-secret", TURNSTILE_VERIFY_URL: `http://localhost:${CRM}/turnstile`, TURNSTILE_ALLOWED_HOSTS: "localhost", NEXT_PUBLIC_SAVENERGY_ENABLED: "true" });
 const stop = () => { mock.kill(); web.kill(); };
 process.on("exit", stop);
 for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${WEB}/`)).ok) break; } catch { /* arrencant */ } await new Promise((r) => setTimeout(r, 500)); }
