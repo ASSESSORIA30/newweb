@@ -90,7 +90,7 @@ const es: Dictionary = {
     },
     upload: {
       title: "Sube la factura de luz o gas",
-      hint: "PDF, JPG o PNG hasta 10 MB. En esta versión de prueba el archivo no sale de tu navegador.",
+      hint: "Demostración: el archivo no sale de tu navegador y no se analiza. PDF, JPG o PNG hasta 10 MB.",
       choose: "Elige la factura",
       sample: "Prueba con una factura de ejemplo",
       drop: "o arrástrala aquí",
@@ -101,9 +101,9 @@ const es: Dictionary = {
         "Contrastando con el catálogo de tarifas",
         "Preparando las oportunidades",
       ],
-      doneTitle: "Análisis de muestra completado",
+      doneTitle: "Demostración completada: no hemos leído tu archivo",
       doneText:
-        "Hemos identificado 5 conceptos y 3 oportunidades. El ahorro en euros lo calculará el motor de comparativas cuando se conecte con el CRM.",
+        "Lo que ves abajo es un ejemplo del tipo de observaciones que hace SavEnergy IA; no sale de tu factura. Para un análisis real, pide el estudio y un asesor la revisará.",
       again: "Analiza otra",
       request: "Pide el estudio completo",
       errType: "Este formato no se puede leer. Sube la factura en PDF, JPG o PNG.",

@@ -89,7 +89,7 @@ const ca = {
     },
     upload: {
       title: "Puja la factura de llum o gas",
-      hint: "PDF, JPG o PNG fins a 10 MB. En aquesta versió de prova el fitxer no surt del teu navegador.",
+      hint: "Demostració: el fitxer no surt del teu navegador i no s’analitza. PDF, JPG o PNG fins a 10 MB.",
       choose: "Tria la factura",
       sample: "Prova amb una factura d’exemple",
       drop: "o arrossega-la aquí",
@@ -100,9 +100,9 @@ const ca = {
         "Contrastant amb el catàleg de tarifes",
         "Preparant les oportunitats",
       ],
-      doneTitle: "Anàlisi de mostra completada",
+      doneTitle: "Demostració completada: no hem llegit el teu fitxer",
       doneText:
-        "Hem identificat 5 conceptes i 3 oportunitats. L’estalvi en euros el calcularà el motor de comparatives quan es connecti amb el CRM.",
+        "El que veus a sota és un exemple del tipus d’observacions que fa SavEnergy IA; no surt de la teva factura. Per a una anàlisi real, demana l’estudi i un assessor la revisarà.",
       again: "Analitza’n una altra",
       request: "Demana l’estudi complet",
       errType: "Aquest format no es pot llegir. Puja la factura en PDF, JPG o PNG.",
