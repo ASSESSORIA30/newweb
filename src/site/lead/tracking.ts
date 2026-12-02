@@ -5,7 +5,11 @@ import { CONSENT_EVENT, hasAnalyticsConsent, type ConsentState } from "../consen
 /**
  * Lead attribution, captured in the browser only (no server cost):
  * - utm_*, gclid/fbclid, collaborator referral code (?ref= or ?col=), landing page, referrer.
- * - Without consent it lives in memory for this page view only (attached to a form sent now).
+ * - Without "analytics" consent (rejected or not chosen yet) nothing is stored AND nothing is attached to a lead:
+ *   no UTM, no click ids and no collaborator code leave the browser (audit M7). The cookie banner tells the
+ *   visitor that the origin is only remembered "with your permission", so the lead must honour it.
+ *   If the business decides the collaborator code is strictly necessary (contract with the collaborator), that
+ *   needs its own legal basis in the privacy policy and banner first; then only `ref` may be returned here.
  * - With "analytics" consent: first touch kept 90 days (localStorage), last touch per session (sessionStorage).
  */
 export type Attribution = {
@@ -78,8 +82,8 @@ export function captureAttribution() {
 }
 
 export function getAttribution(): { first?: Attribution; last?: Attribution } {
+  if (!hasAnalyticsConsent()) return {};
   const now = memory ?? read();
-  if (!hasAnalyticsConsent()) return { last: now };
   try {
     const first = localStorage.getItem(FIRST);
     const last = sessionStorage.getItem(LAST);
