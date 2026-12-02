@@ -475,6 +475,7 @@ const ca = {
     retry: "Torna-ho a provar",
     again: "Envia una altra consulta",
     tooFast: "Revisa les dades i torna a enviar el formulari.",
+    limit: "Has fet massa intents en poca estona. Torna-ho a provar d’aquí a uns minuts o truca’ns.",
   },
   cookies: {
     title: "La teva privacitat",

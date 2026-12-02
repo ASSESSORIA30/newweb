@@ -35,26 +35,37 @@ export function sign(secret: string, method: string, path: string, body: string,
   return { "x-a30-ts": ts, "x-a30-nonce": nonce, "x-a30-sig-v": SIGNATURE_VERSION, "x-a30-client-ip": ip, "x-a30-signature": sig };
 }
 
-/** IP del visitant segons Vercel (només per als límits del CRM, que la guarda resumida amb un hash diari). */
+/**
+ * IP del visitant (només per als límits de peticions; el CRM la guarda resumida amb un hash diari).
+ * A Vercel la plataforma escriu `x-vercel-forwarded-for`, `x-real-ip` i `x-forwarded-for` i sobreescriu el que enviï el
+ * client: són fiables. FORA de Vercel aquestes capçaleres només són fiables si el proxy del davant les reescriu; si no,
+ * el client les pot falsejar per esquivar els límits. Sense IP vàlida tothom comparteix el cubell «0.0.0.0».
+ */
 export function clientIp(h: Headers) {
-  const v = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "";
+  const v = (process.env.VERCEL ? h.get("x-vercel-forwarded-for")?.split(",")[0] : null) ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "";
   const ip = v.trim();
   return /^[0-9a-fA-F:.]{3,64}$/.test(ip) ? ip : "0.0.0.0";
 }
 
-/** Dominis on es pot haver resolt el repte: els de TURNSTILE_ALLOWED_HOSTS (separats per comes) o, si no n'hi ha, el de la mateixa petició. */
+/**
+ * Dominis on es pot haver resolt el repte: els de TURNSTILE_ALLOWED_HOSTS (separats per comes). Si no n'hi ha, es fa servir
+ * el domini de la mateixa petició NOMÉS a Vercel (que fixa la capçalera) o fora de producció; en un altre allotjament de
+ * producció la capçalera la pot fixar el client, i sense la variable no s'admet cap domini (rebuig «sense_dominis_admesos»).
+ */
 export function turnstileHosts(requestHost: string | null | undefined): string[] {
   // només el nom del domini: s'ignora un «https://», un camí o un port escrits per error (la comparació continua sent exacta)
   const clean = (h: string) => h.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[/?#].*$/, "").replace(/:\d+$/, "");
   const env = (process.env.TURNSTILE_ALLOWED_HOSTS ?? "").split(",").map(clean).filter(Boolean);
-  return env.length ? env : requestHost ? [clean(requestHost)] : [];
+  if (env.length) return env;
+  const trustHeader = !!process.env.VERCEL || process.env.NODE_ENV !== "production";
+  return trustHeader && requestHost ? [clean(requestHost.split(",")[0])] : [];
 }
 export const TURNSTILE_ACTION = "savenergy";
 export const TURNSTILE_MAX_AGE_MS = 5 * 60_000;
 
 /**
  * Valida un testimoni de Turnstile (un sol ús) amb l'API de Cloudflare. A més de `success`, s'exigeix que:
- *  · l'ACCIÓ sigui exactament la del comparador (un testimoni obtingut per a una altra acció no serveix);
+ *  · l'ACCIÓ sigui exactament l'esperada («savenergy» al comparador, «contacte» als formularis) (un testimoni obtingut per a una altra acció no serveix);
  *  · el DOMINI on s'ha resolt el repte sigui un dels admesos (un testimoni resolt en un altre lloc web no serveix);
  *  · el repte sigui recent (com a màxim 5 minuts).
  * Qualsevol dada que falti a la resposta es considera un rebuig.
@@ -67,7 +78,7 @@ export async function verifyTurnstile(secret: string, token: unknown, ip: string
  * Igual que `verifyTurnstile`, però retorna el MOTIU del rebuig (`null` si és vàlid) per poder-lo anotar al registre.
  * El motiu és un codi curt i neutre: mai conté el testimoni, la clau ni cap dada del visitant.
  */
-export async function checkTurnstile(secret: string, token: unknown, ip: string, f: typeof fetch = fetch, hosts: string[] = turnstileHosts(null), now = Date.now()): Promise<string | null> {
+export async function checkTurnstile(secret: string, token: unknown, ip: string, f: typeof fetch = fetch, hosts: string[] = turnstileHosts(null), now = Date.now(), action: string = TURNSTILE_ACTION): Promise<string | null> {
   if (typeof token !== "string" || token.length < 10 || token.length > 4096) return "testimoni_absent";
   if (!hosts.length) return "sense_dominis_admesos";
   const body = new URLSearchParams({ secret, response: token, remoteip: ip });
@@ -81,7 +92,7 @@ export async function checkTurnstile(secret: string, token: unknown, ip: string,
       const codes = Array.isArray(j["error-codes"]) ? j["error-codes"].filter((c): c is string => typeof c === "string" && /^[a-z-]{3,40}$/.test(c)).slice(0, 4) : [];
       return `cloudflare:${codes.join("+") || "sense_codi"}`;
     }
-    if (j.action !== TURNSTILE_ACTION) return "accio_diferent";
+    if (j.action !== action) return "accio_diferent";
     if (typeof j.hostname !== "string" || !hosts.includes(j.hostname.toLowerCase())) return "domini_no_admes";
     const at = Date.parse(j.challenge_ts ?? "");
     return Number.isFinite(at) && Math.abs(now - at) <= TURNSTILE_MAX_AGE_MS ? null : "repte_antic";

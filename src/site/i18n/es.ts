@@ -476,6 +476,7 @@ const es: Dictionary = {
     retry: "Vuelve a intentarlo",
     again: "Envía otra consulta",
     tooFast: "Revisa los datos y vuelve a enviar el formulario.",
+    limit: "Has hecho demasiados intentos en poco tiempo. Vuelve a probarlo en unos minutos o llámanos.",
   },
   cookies: {
     title: "Tu privacidad",

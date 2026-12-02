@@ -36,13 +36,14 @@ const recent = new Map<string, number>();
 const DUP_WINDOW = 10 * 60 * 1000;
 const MIN_FILL_MS = 1200;
 
-type SendError = "network" | "server" | "rejected" | "tooFast";
+type SendError = "network" | "server" | "rejected" | "limit" | "tooFast";
 
 /**
  * Shared lead form logic: inline validation, focus on the first error, mandatory privacy consent and
  * separate optional marketing consent, honeypot + minimum fill time against bots, one submission at a
- * time, duplicate guard, real delivery through the single Formspree connector. On failure the form keeps
- * every value and offers a retry; on success Formspree has confirmed reception.
+ * time, duplicate guard, real delivery through /api/contacte (server-side schema, Turnstile, rate limit and
+ * forwarding to Formspree). On failure the form keeps every value and offers a retry; on success Formspree
+ * has confirmed reception.
  */
 export function useLeadForm(opts: {
   kind: LeadKind | ((data: FormData) => LeadKind);
@@ -100,6 +101,13 @@ export function useLeadForm(opts: {
     }
 
     busy.current = true;
+    // Contenidor del repte antibot (Turnstile): invisible si no cal interacció; es crea un sol cop per formulari.
+    let antibot = form.querySelector<HTMLElement>("[data-antibot]");
+    if (!antibot) {
+      antibot = document.createElement("div");
+      antibot.dataset.antibot = "";
+      (form.querySelector('[type="submit"]')?.parentElement ?? form).insertBefore(antibot, form.querySelector('[type="submit"]'));
+    }
     setStatus("sending");
     setSendError(null);
     const res = await leadAdapter.submit(
@@ -114,6 +122,7 @@ export function useLeadForm(opts: {
         page: window.location.pathname,
       },
       honeypot,
+      antibot,
     );
     busy.current = false;
     if (res.ok) {
@@ -153,7 +162,7 @@ export function SubmitRow({ t, label, status, sendError, className }: { t: Dicti
     <>
       {status === "error" && sendError ? (
         <div className="s-senderr" role="alert">
-          <p>{sendError === "tooFast" ? t.send.tooFast : sendError === "network" ? t.send.offline : t.send.error}</p>
+          <p>{sendError === "tooFast" ? t.send.tooFast : sendError === "network" ? t.send.offline : sendError === "limit" ? t.send.limit : t.send.error}</p>
         </div>
       ) : null}
       <button type="submit" className={className} disabled={sending} aria-busy={sending || undefined} data-sending={sending || undefined}>

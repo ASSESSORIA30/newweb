@@ -92,7 +92,7 @@ function loadTurnstile(): Promise<TS> {
   return loading;
 }
 /** Obté un testimoni d'un sol ús. Normalment invisible; només demana interacció si Cloudflare ho considera necessari. */
-export async function turnstileToken(container: HTMLElement, locale: "ca" | "es"): Promise<string> {
+export async function turnstileToken(container: HTMLElement, locale: "ca" | "es", action: "savenergy" | "contacte" = "savenergy"): Promise<string> {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   if (!siteKey) throw new SavError("antibot_no_disponible", 0);
   const ts = await loadTurnstile();
@@ -100,7 +100,7 @@ export async function turnstileToken(container: HTMLElement, locale: "ca" | "es"
     let id = "";
     const done = (fn: () => void) => { fn(); setTimeout(() => { try { ts.remove(id); } catch { /* ja retirat */ } }, 0); };
     id = ts.render(container, {
-      sitekey: siteKey, action: "savenergy", appearance: "interaction-only", language: locale, "refresh-expired": "never",
+      sitekey: siteKey, action, appearance: "interaction-only", language: locale, "refresh-expired": "never",
       callback: (t: string) => done(() => resolve(t)),
       "error-callback": () => done(() => reject(new SavError("verificacio_antibot", 0))),
       "timeout-callback": () => done(() => reject(new SavError("verificacio_antibot", 0))),
