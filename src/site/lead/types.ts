@@ -22,13 +22,15 @@ export type Lead = {
   /** Extra answers shown to the advisor, as [label, value]. */
   details: [string, string][];
   clientType?: "particular" | "empresa";
-  consent: { privacy: boolean; marketing: boolean; at: string; text: string };
+  /** `at` i `version` els fixa el servidor (/api/contacte): hora de recepció i empremta del text acceptat. */
+  consent: { privacy: boolean; marketing: boolean; at: string; text: string; version?: string };
   attribution: { first?: Attribution; last?: Attribution };
   page: string;
 };
 
-export type LeadResult = { ok: true } | { ok: false; reason: "network" | "server" | "rejected"; status?: number };
+export type LeadResult = { ok: true } | { ok: false; reason: "network" | "server" | "rejected" | "limit"; status?: number };
 
 export interface LeadAdapter {
-  submit(lead: Lead, honeypot?: string): Promise<LeadResult>;
+  /** `antibot`: contenidor on Turnstile pot mostrar el repte si cal (normalment invisible). */
+  submit(lead: Lead, honeypot?: string, antibot?: HTMLElement | null): Promise<LeadResult>;
 }
